@@ -6,7 +6,6 @@
                'job cards, reschedule/cancel, quotation PDF, roles',
     'author': 'Seva24 team',
     'license': 'LGPL-3',
-    'icon': '/seva24_booking/static/description/icon.jpg',
     'depends': ['sale', 'mail'],
     'data': [
         'security/security.xml',
