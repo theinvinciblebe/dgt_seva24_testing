@@ -50,10 +50,13 @@ class SevaJobCard(models.Model):
                 vals['name'] = self._next_name(vendor)
         return super().create(vals_list)
 
-    # Numbers look like JC/GPT/2026/000029 (guide p23).
+    # Numbers look like JC/SV/2026/000029
     def _next_name(self, vendor):
-        number = self.env['ir.sequence'].next_by_code('seva24.job.card.number') or '000000'
-        return 'JC/%s/%s/%s' % (vendor.vendor_code or 'GEN', fields.Date.today().year, number)
+        number = self.env['ir.sequence'].next_by_code('seva24.job.card.number')
+        if not number:
+            raise UserError(_("Sequence 'seva24.job.card.number' is not configured."))
+        year = fields.Date.context_today(self).year
+        return 'JC/SV/%s/%s' % (year, number)
 
     def _check_actor(self):
         """Only the assigned technicians (or staff) may move a job card."""

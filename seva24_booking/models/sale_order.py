@@ -128,7 +128,7 @@ class SaleOrder(models.Model):
         year = fields.Date.today().year
         for order in self.filtered(lambda o: o.is_booking and not o.booking_ref):
             number = sequence.next_by_code('seva24.booking.number') or '000000'
-            order.booking_ref = 'SB/GEN/%s/%s' % (year, number)
+            order.booking_ref = 'SB/SV/%s/%s' % (year, number)
 
     def _log_history(self, note=False):
         history = self.env['seva24.booking.history']
