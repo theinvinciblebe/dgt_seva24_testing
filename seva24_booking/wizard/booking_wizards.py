@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 
 
 class SevaRescheduleWizard(models.TransientModel):
@@ -13,7 +13,6 @@ class SevaRescheduleWizard(models.TransientModel):
         self.ensure_one()
         order = self.order_id
         order.write({'scheduled_datetime': self.new_datetime})
-        order._log_history(note=_('Rescheduled to %s', self.new_datetime))
         return {'type': 'ir.actions.act_window_close'}
 
 

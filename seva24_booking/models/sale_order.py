@@ -63,7 +63,6 @@ class SaleOrder(models.Model):
         'ir.attachment', 'seva24_booking_media_rel', 'order_id', 'attachment_id',
         string='Customer Uploaded Media')
 
-    history_ids = fields.One2many('seva24.booking.history', 'order_id', string='Booking History')
     job_card_ids = fields.One2many('seva24.job.card', 'order_id', string='Job Cards')
     job_card_count = fields.Integer(compute='_compute_job_card_count')
 
@@ -102,7 +101,6 @@ class SaleOrder(models.Model):
     def create(self, vals_list):
         orders = super().create(vals_list)
         orders._assign_booking_refs()
-        orders.filtered('is_booking')._log_history()
         return orders
 
     def write(self, vals):
@@ -115,11 +113,8 @@ class SaleOrder(models.Model):
         res = super().write(vals)
         if 'scheduled_datetime' in vals:
             self.mapped('job_card_ids').write({'scheduled_datetime': vals['scheduled_datetime']})
-        if 'booking_state' in vals:
-            self.filtered('is_booking')._log_history()
         if vals.get('is_booking'):
             self._assign_booking_refs()
-            self.filtered(lambda o: o.is_booking and not o.history_ids)._log_history()
         return res
 
     def _assign_booking_refs(self):
@@ -130,15 +125,9 @@ class SaleOrder(models.Model):
             number = sequence.next_by_code('seva24.booking.number') or '000000'
             order.booking_ref = 'SB/SV/%s/%s' % (year, number)
 
-    def _log_history(self, note=False):
-        history = self.env['seva24.booking.history']
+    def _post_booking_note(self, note):
         for order in self:
-            history.create({
-                'order_id': order.id,
-                'state': order.booking_state,
-                'user_id': self.env.uid,
-                'note': note or False,
-            })
+            order.message_post(body=note)
 
     # ------------------------------------------------------------------
     # Status flow
@@ -181,8 +170,8 @@ class SaleOrder(models.Model):
     def _auto_assign_vendor(self):
         """Give each confirmed booking the best vendor from the auto-assignment list.
 
-        If no vendor fits, the booking stays Confirmed and a note is written in the
-        history so staff can assign a vendor by hand.
+        If no vendor fits, the booking stays Confirmed and a note is posted in the
+        chatter so staff can assign a vendor by hand.
         """
         setting = self.env['seva24.auto.assign.setting'].sudo()._get()
         rules = self.env['seva24.auto.assign.vendor'].sudo()
@@ -191,9 +180,9 @@ class SaleOrder(models.Model):
             if vendor:
                 order.vendor_id = vendor
                 order._booking_move(('confirmed',), 'vendor_assigned')
-                order._log_history(note=_('Vendor auto-assigned: %s', vendor.display_name))
+                order._post_booking_note(_('Vendor auto-assigned: %s', vendor.display_name))
             else:
-                order._log_history(note=_('No vendor matched. Assign a vendor by hand.'))
+                order._post_booking_note(_('No vendor matched. Assign a vendor by hand.'))
 
     def action_auto_assign_vendor(self):
         """Button for staff: run the auto-assignment engine for this booking now."""

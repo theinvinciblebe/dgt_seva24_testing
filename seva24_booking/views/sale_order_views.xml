@@ -99,18 +99,6 @@
                             <field name="customer_media_ids" widget="many2many_binary"/>
                         </group>
                     </group>
-                    <notebook>
-                        <page string="Booking History" name="history">
-                            <field name="history_ids" readonly="1">
-                                <list>
-                                    <field name="date"/>
-                                    <field name="state" widget="badge"/>
-                                    <field name="user_id"/>
-                                    <field name="note"/>
-                                </list>
-                            </field>
-                        </page>
-                    </notebook>
                 </sheet>
                 <chatter/>
             </form>

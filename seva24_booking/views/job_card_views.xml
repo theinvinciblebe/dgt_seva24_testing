@@ -52,6 +52,7 @@
         <field name="arch" type="xml">
             <form string="Job Card Detail" create="false">
                 <header>
+                    <button name="action_open_booking" type="object" string="Booked Seva"/>
                     <button name="action_on_the_way" type="object" string="On the Way"
                             class="btn-primary" invisible="state != 'todo'"/>
                     <button name="action_arrived" type="object" string="Arrived"

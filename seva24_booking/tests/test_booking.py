@@ -34,11 +34,10 @@ class TestSevaBooking(TransactionCase):
         booking.technician_ids = self.technician
         booking.action_assign_technicians()
 
-    def test_reference_and_history(self):
+    def test_reference_and_initial_state(self):
         booking = self._booking()
         self.assertRegex(booking.booking_ref, r'^SB/GEN/\d{4}/\d{6}$')
         self.assertEqual(booking.booking_state, 'booked')
-        self.assertEqual(booking.history_ids.mapped('state'), ['booked'])
 
     def test_full_flow_with_job_card(self):
         booking = self._booking()
@@ -59,10 +58,6 @@ class TestSevaBooking(TransactionCase):
         self.assertEqual(card.state, 'completed')
         booking.action_mark_paid()
         self.assertEqual(booking.booking_state, 'paid')
-        self.assertEqual(
-            booking.history_ids.mapped('state'),
-            ['booked', 'confirmed', 'vendor_assigned', 'technician_assigned',
-             'on_the_way', 'arrived', 'in_progress', 'completed', 'paid'])
 
     def test_cannot_confirm_without_service(self):
         empty = self.env['sale.order'].create({

@@ -71,6 +71,19 @@ class SevaJobCard(models.Model):
         for card in self:
             getattr(card.order_id.sudo(), method)()
 
+    def action_open_booking(self):
+        self.ensure_one()
+        booking_form = self.env.ref('seva24_booking.view_seva24_booking_form')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Booked Seva'),
+            'res_model': 'sale.order',
+            'view_mode': 'form',
+            'views': [(booking_form.id, 'form')],
+            'res_id': self.order_id.id,
+            'target': 'current',
+        }
+
     def action_on_the_way(self):
         self._move_booking('action_on_the_way')
 
