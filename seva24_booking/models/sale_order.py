@@ -66,6 +66,12 @@ class SaleOrder(models.Model):
     job_card_ids = fields.One2many('seva24.job.card', 'order_id', string='Job Cards')
     job_card_count = fields.Integer(compute='_compute_job_card_count')
 
+
+    quotation_ref = fields.Char(string='Quotation #', copy=False, index=True, readonly=True)
+    quotation_state = fields.Selection(
+        [('draft', 'Draft'), ('issued', 'Issued'), ('cancelled', 'Cancelled')],
+        string='Quotation Status', default='draft', copy=False, tracking=True)
+
     # ------------------------------------------------------------------
     # Computes and onchange
     # ------------------------------------------------------------------
@@ -118,12 +124,19 @@ class SaleOrder(models.Model):
         return res
 
     def _assign_booking_refs(self):
-        """Booking ID looks like SB/GEN/2026/000024 (guide p19)."""
         sequence = self.env['ir.sequence']
         year = fields.Date.today().year
-        for order in self.filtered(lambda o: o.is_booking and not o.booking_ref):
-            number = sequence.next_by_code('seva24.booking.number') or '000000'
-            order.booking_ref = 'SB/SV/%s/%s' % (year, number)
+        for order in self.filtered('is_booking'):
+            if not order.booking_ref:
+                number = sequence.next_by_code('seva24.booking.number') or '000000'
+                order.booking_ref = 'SB/SV/%s/%s' % (year, number)
+            if not order.quotation_ref:
+                booking_year, booking_number = order.booking_ref.split('/')[-2:]
+                order.quotation_ref = 'QT/SV/%s/%s' % (booking_year, booking_number)
+
+        for order in self.filtered(lambda o: o.is_booking and not o.quotation_ref):
+            number = sequence.next_by_code('seva24.quotation.number') or '000000'
+            order.quotation_ref = 'QT/SV/%s/%s' % (year, number)
 
     def _post_booking_note(self, note):
         for order in self:
@@ -145,6 +158,10 @@ class SaleOrder(models.Model):
         self.write({'booking_state': new_state})
         if new_state in JOB_CARD_STATE:
             self.mapped('job_card_ids').sudo().write({'state': JOB_CARD_STATE[new_state]})
+        if new_state == 'cancelled':
+            self.write({'quotation_state': 'cancelled'})
+        if new_state == 'completed':
+            self._create_booking_invoice()
 
     def action_booking_confirm(self):
         """Booked -> Confirmed (Admin or Operator). Auto-assigns a vendor if the engine is on."""
@@ -271,6 +288,57 @@ class SaleOrder(models.Model):
             action.update({'view_mode': 'list,form',
                            'domain': [('order_id', '=', self.id)]})
         return action
+
+
+
+    @api.model
+    def _backfill_quotation_refs(self):
+        """Give old bookings a Booking ID and a matching Quotation #."""
+        orders = self.sudo().search([
+            ('is_booking', '=', True),
+            '|', ('booking_ref', '=', False), ('quotation_ref', '=', False)])
+        # A quotation number made earlier without a Booking ID is wrong: redo it.
+        orders.filtered(lambda o: not o.booking_ref).write({'quotation_ref': False})
+        orders._assign_booking_refs()
+
+    def action_issue_quotation(self):
+        for order in self:
+            if order.quotation_state != 'draft':
+                raise UserError(_("Only a draft quotation can be issued."))
+        self.write({'quotation_state': 'issued'})
+
+    def action_open_booking(self):
+        """'Go to Booking details' link on the quotation screen."""
+        self.ensure_one()
+        form = self.env.ref('seva24_booking.view_seva24_booking_form')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Booking Detail'),
+            'res_model': 'sale.order',
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [(form.id, 'form')],
+        }
+
+    def _create_booking_invoice(self):
+        """When the work is completed, make and post the customer invoice."""
+        for order in self.filtered('is_booking').sudo():
+            if order.invoice_ids.filtered(lambda m: m.state != 'cancel'):
+                continue
+            if not order.order_line.filtered(lambda l: not l.display_type):
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    if order.state in ('draft', 'sent'):
+                        order.action_confirm()
+                    invoice = order._create_invoices()
+                    invoice.action_post()
+            except Exception as error:
+                reason = error.args[0] if error.args else error
+                order._post_booking_note(_("Invoice was not created: %s", reason))
+            else:
+                order._post_booking_note(_("Invoice %s created.", invoice.name))
+
     # ------------------------------------------------------------------
     # Reschedule and cancel dialogs (guide p22)
     # ------------------------------------------------------------------
