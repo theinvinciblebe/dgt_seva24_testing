@@ -1,4 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_seva24_reschedule_wizard_operator,seva24.reschedule.wizard operator,model_seva24_reschedule_wizard,group_seva24_operator,1,1,1,1
+access_seva24_cancel_wizard_operator,seva24.cancel.wizard operator,model_seva24_cancel_wizard,group_seva24_operator,1,1,1,1
 access_job_card_operator,seva24.job.card operator,model_seva24_job_card,group_seva24_operator,1,1,1,1
 access_job_card_technician,seva24.job.card technician,model_seva24_job_card,group_seva24_technician,1,1,0,0
 access_job_card_task_operator,seva24.job.card.task operator,model_seva24_job_card_task,group_seva24_operator,1,1,1,1
