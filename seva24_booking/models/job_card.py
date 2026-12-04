@@ -84,6 +84,20 @@ class SevaJobCard(models.Model):
             'target': 'current',
         }
 
+    def action_open_quotation(self):
+        self.ensure_one()
+        action = self.env['ir.actions.actions']._for_xml_id(
+            'seva24_booking.action_seva24_quotations')
+        quotation_form = self.env.ref('seva24_booking.view_seva24_quotation_form')
+        action.update({
+            'name': _('Quotation'),
+            'view_mode': 'form',
+            'views': [(quotation_form.id, 'form')],
+            'res_id': self.order_id.id,
+            'target': 'current',
+        })
+        return action
+
     def action_on_the_way(self):
         self._move_booking('action_on_the_way')
 

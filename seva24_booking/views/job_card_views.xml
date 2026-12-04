@@ -65,6 +65,10 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
+                        <button name="action_open_quotation" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o">
+                            <span class="o_stat_text">Quotation</span>
+                        </button>
                         <button name="action_open_booking" type="object" class="oe_stat_button"
                                 icon="fa-calendar-check-o">
                             <field name="booking_ref" widget="statinfo" string="Open Booking"/>
