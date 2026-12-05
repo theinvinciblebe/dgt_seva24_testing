@@ -6,7 +6,7 @@
                'job cards, reschedule/cancel, quotation PDF, roles',
     'author': 'Seva24 team',
     'license': 'LGPL-3',
-    'depends': ['sale', 'mail'],
+    'depends': ['sale', 'account', 'mail'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

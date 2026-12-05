@@ -319,26 +319,65 @@ class SaleOrder(models.Model):
             'view_mode': 'form',
             'views': [(form.id, 'form')],
         }
+    def action_create_invoice(self):
+        self._create_booking_invoice()
+
+    def _seva_make_invoice(self):
+        """Make a customer invoice from the booking lines, without confirming the order."""
+        self.ensure_one()
+        lines = self.order_line.filtered(lambda l: not l.display_type)
+        vals = self._prepare_invoice()
+        vals['invoice_line_ids'] = [
+            (0, 0, line._prepare_invoice_line(
+                sequence=index, quantity=line.product_uom_qty))
+            for index, line in enumerate(lines, start=1)]
+        return self.env['account.move'].with_company(self.company_id).create(vals)
+
+
+
+    def _seva_invoice_journal(self):
+        """Sales journal for Seva24 invoices: SVI if it exists, otherwise INV."""
+        Journal = self.env['account.journal']
+        domain = [('type', '=', 'sale'), ('company_id', '=', self.company_id.id)]
+        for code in ('SVI', 'INV'):
+            journal = Journal.search(domain + [('code', '=', code)], limit=1)
+            if journal:
+                return journal
+        return Journal.search(domain, limit=1)
+
+    def _seva_make_invoice(self):
+        """Make a customer invoice from the booking lines, without confirming the order."""
+        self.ensure_one()
+        lines = self.order_line.filtered(lambda l: not l.display_type)
+        vals = self._prepare_invoice()
+        journal = self._seva_invoice_journal()
+        if journal:
+            vals['journal_id'] = journal.id
+        vals['invoice_line_ids'] = [
+            (0, 0, line._prepare_invoice_line(
+                sequence=index, quantity=line.product_uom_qty))
+            for index, line in enumerate(lines, start=1)]
+        return self.env['account.move'].with_company(self.company_id).create(vals)
 
     def _create_booking_invoice(self):
         """When the work is completed, make and post the customer invoice."""
         for order in self.filtered('is_booking').sudo():
             if order.invoice_ids.filtered(lambda m: m.state != 'cancel'):
+                order._post_booking_note(_("Invoice already exists, nothing to create."))
                 continue
             if not order.order_line.filtered(lambda l: not l.display_type):
+                order._post_booking_note(
+                    _("Invoice was not created: the booking has no service line."))
                 continue
             try:
                 with self.env.cr.savepoint():
-                    if order.state in ('draft', 'sent'):
-                        order.action_confirm()
-                    invoice = order._create_invoices()
+                    invoice = order._seva_make_invoice()
                     invoice.action_post()
             except Exception as error:
                 reason = error.args[0] if error.args else error
                 order._post_booking_note(_("Invoice was not created: %s", reason))
             else:
                 order._post_booking_note(_("Invoice %s created.", invoice.name))
-
     # ------------------------------------------------------------------
     # Reschedule and cancel dialogs (guide p22)
     # ------------------------------------------------------------------

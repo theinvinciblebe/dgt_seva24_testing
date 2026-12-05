@@ -23,6 +23,11 @@
                     <button name="action_mark_paid" type="object" string="Mark as Paid"
                             class="btn-primary" groups="seva24_booking.group_seva24_operator"
                             invisible="booking_state != 'completed'"/>
+
+                    <button name="action_create_invoice" type="object" string="Create Invoice"
+                            groups="seva24_booking.group_seva24_operator"
+                            invisible="booking_state not in ('completed', 'paid') or invoice_count > 0"/>
+
                     <button name="action_open_reschedule" type="object" string="Reschedule"
                             groups="seva24_booking.group_seva24_operator"
                             invisible="booking_state in ('in_progress', 'completed', 'paid', 'cancelled')"/>
@@ -34,6 +39,7 @@
                 </header>
                 <sheet>
                     <field name="is_booking" invisible="1"/>
+                    <field name="invoice_count" invisible="1"/>
                     <field name="currency_id" invisible="1"/>
                          <div class="oe_button_box" name="button_box">
                             <button name="action_open_job_card" type="object" class="oe_stat_button"
