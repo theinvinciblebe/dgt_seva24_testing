@@ -80,7 +80,7 @@ class SaleOrder(models.Model):
         for order in self:
             if order.service_address:
                 order.maps_url = 'https://www.google.com/maps/search/?api=1&query=' + \
-                    urllib.parse.quote(order.service_address.replace('\n', ' '))
+                                 urllib.parse.quote(order.service_address.replace('\n', ' '))
             else:
                 order.maps_url = False
 
@@ -289,8 +289,6 @@ class SaleOrder(models.Model):
                            'domain': [('order_id', '=', self.id)]})
         return action
 
-
-
     @api.model
     def _backfill_quotation_refs(self):
         """Give old bookings a Booking ID and a matching Quotation #."""
@@ -319,6 +317,7 @@ class SaleOrder(models.Model):
             'view_mode': 'form',
             'views': [(form.id, 'form')],
         }
+
     def action_create_invoice(self):
         self._create_booking_invoice()
 
@@ -332,8 +331,6 @@ class SaleOrder(models.Model):
                 sequence=index, quantity=line.product_uom_qty))
             for index, line in enumerate(lines, start=1)]
         return self.env['account.move'].with_company(self.company_id).create(vals)
-
-
 
     def _seva_invoice_journal(self):
         """Sales journal for Seva24 invoices: SVI if it exists, otherwise INV."""
@@ -378,6 +375,7 @@ class SaleOrder(models.Model):
                 order._post_booking_note(_("Invoice was not created: %s", reason))
             else:
                 order._post_booking_note(_("Invoice %s created.", invoice.name))
+
     # ------------------------------------------------------------------
     # Reschedule and cancel dialogs (guide p22)
     # ------------------------------------------------------------------
