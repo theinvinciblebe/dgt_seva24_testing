@@ -2,6 +2,7 @@
     'name': 'Seva24 Accounting',
     'version': '19.0.1.0.0',
     'category': 'Accounting',
+    'icon': '/seva24_accounting/static/description/icon.jpg',
     'summary': 'Seva24 accounting menus for journal entries, reports, configuration, and vendor payouts',
     'author': 'Seva24 team',
     'license': 'LGPL-3',

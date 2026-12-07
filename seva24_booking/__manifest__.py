@@ -2,6 +2,7 @@
     'name': 'Seva24 Booking',
     'version': '19.0.2.3.0',
     'category': 'Sales',
+    'icon': '/seva24_booking/static/description/icon.jpg',
     'summary': 'Seva24 booking workflow: booking detail screen, 9-step status bar, '
                'job cards, reschedule/cancel, quotation PDF, roles',
     'author': 'Seva24 team',
