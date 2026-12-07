@@ -89,22 +89,31 @@ class SevaAutoAssignVendor(models.Model):
         ])
 
     def _pick_vendor(self, order, setting):
-        """Return the best vendor (res.partner) for the booking, or an empty recordset."""
+        """Return (vendor, reason). The reason is empty when a vendor is found."""
+        no_vendor = self.env['res.partner']
+        rules = self.search([])
+        if not rules:
+            return no_vendor, 'no_vendor_in_priority_list'
         candidates = []
-        for rule in self.search([]):
+        skipped = []
+        for rule in rules:
             vendor = rule.vendor_id
             if not vendor.active:
+                skipped.append('vendor_archived')
                 continue
             if setting.require_technician and not vendor.technician_ids:
+                skipped.append('no_technician')
                 continue
             if not rule._covers(order):
+                skipped.append('service_not_covered')
                 continue
             load = rule._active_load()
             if setting.check_capacity and rule.capacity and load >= rule.capacity:
+                skipped.append('capacity_full')
                 continue
             candidates.append((rule, load))
         if not candidates:
-            return self.env['res.partner']
+            return no_vendor, ', '.join(dict.fromkeys(skipped))
         if setting.assignment_mode == 'round_robin':
             # The vendor who waited longest goes next (never-used vendors first).
             rule, _load = min(
@@ -114,4 +123,4 @@ class SevaAutoAssignVendor(models.Model):
         else:
             rule, _load = min(
                 candidates, key=lambda c: (c[0].priority_rank, c[1], c[0].id))
-        return rule.vendor_id
+        return rule.vendor_id, False

@@ -72,6 +72,14 @@ class SaleOrder(models.Model):
         [('draft', 'Draft'), ('issued', 'Issued'), ('cancelled', 'Cancelled')],
         string='Quotation Status', default='draft', copy=False, tracking=True)
 
+    auto_assign_state = fields.Selection(
+        [('pending', 'Pending / Retrying'),
+         ('auto_assigned', 'Auto-Assigned'),
+         ('manual_review', 'Manual Review Required'),
+         ('manual_assigned', 'Manually Assigned')],
+        string='Auto-Assign Engine', copy=False, tracking=True, index=True)
+
+    auto_assign_reason = fields.Char(string='Engine Reason', copy=False)
     # ------------------------------------------------------------------
     # Computes and onchange
     # ------------------------------------------------------------------
@@ -117,6 +125,9 @@ class SaleOrder(models.Model):
                         "Booking %s cannot be rescheduled once the work has started "
                         "or the booking is finished or cancelled.", order.booking_ref))
         res = super().write(vals)
+        if vals.get('vendor_id'):
+            self.filtered(lambda o: o.auto_assign_state == 'manual_review').write(
+                {'auto_assign_state': 'manual_assigned'})
         if 'scheduled_datetime' in vals:
             self.mapped('job_card_ids').write({'scheduled_datetime': vals['scheduled_datetime']})
         if vals.get('is_booking'):
@@ -164,11 +175,14 @@ class SaleOrder(models.Model):
             self._create_booking_invoice()
 
     def action_booking_confirm(self):
-        """Booked -> Confirmed (Admin or Operator). Auto-assigns a vendor if the engine is on."""
         self._check_ready_to_confirm()
         self._booking_move(('booked',), 'confirmed')
         if self.env['seva24.auto.assign.setting'].sudo()._get().enabled:
             self._auto_assign_vendor()
+        else:
+            for order in self.filtered(lambda o: not o.vendor_id):
+                order.auto_assign_state = 'manual_review'
+                order.auto_assign_reason = 'auto_assignment_off'
 
     def _check_ready_to_confirm(self):
         """A booking needs a service and a date before staff can confirm it."""
@@ -185,21 +199,21 @@ class SaleOrder(models.Model):
                     "you confirm.", order.booking_ref or order.name))
 
     def _auto_assign_vendor(self):
-        """Give each confirmed booking the best vendor from the auto-assignment list.
-
-        If no vendor fits, the booking stays Confirmed and a note is posted in the
-        chatter so staff can assign a vendor by hand.
-        """
         setting = self.env['seva24.auto.assign.setting'].sudo()._get()
         rules = self.env['seva24.auto.assign.vendor'].sudo()
         for order in self.filtered(lambda o: o.booking_state == 'confirmed' and not o.vendor_id):
-            vendor = rules._pick_vendor(order, setting)
+            vendor, reason = rules._pick_vendor(order, setting)
             if vendor:
                 order.vendor_id = vendor
+                order.auto_assign_state = 'auto_assigned'
+                order.auto_assign_reason = False
                 order._booking_move(('confirmed',), 'vendor_assigned')
                 order._post_booking_note(_('Vendor auto-assigned: %s', vendor.display_name))
             else:
+                order.auto_assign_state = 'manual_review'
+                order.auto_assign_reason = reason or 'no_vendor_matched'
                 order._post_booking_note(_('No vendor matched. Assign a vendor by hand.'))
+
 
     def action_auto_assign_vendor(self):
         """Button for staff: run the auto-assignment engine for this booking now."""
@@ -215,6 +229,9 @@ class SaleOrder(models.Model):
         for order in self:
             if not order.vendor_id:
                 raise UserError(_("Choose a vendor first."))
+            if order.auto_assign_state != 'auto_assigned':
+                # order.auto_assign_state = 'manually_assigned'.replace('manually', 'manual')
+                order.auto_assign_state = 'manual_assigned'
         self._booking_move(('confirmed',), 'vendor_assigned')
 
     def action_assign_technicians(self):
@@ -333,14 +350,11 @@ class SaleOrder(models.Model):
         return self.env['account.move'].with_company(self.company_id).create(vals)
 
     def _seva_invoice_journal(self):
-        """Sales journal for Seva24 invoices: SVI if it exists, otherwise INV."""
+        """Sales journal for Seva24 invoices: the journal named 'Seva24 Invoices'."""
         Journal = self.env['account.journal']
         domain = [('type', '=', 'sale'), ('company_id', '=', self.company_id.id)]
-        for code in ('SVI', 'INV'):
-            journal = Journal.search(domain + [('code', '=', code)], limit=1)
-            if journal:
-                return journal
-        return Journal.search(domain, limit=1)
+        journal = Journal.search(domain + [('name', '=', 'Seva24 Invoices')], limit=1)
+        return journal or Journal.search(domain, limit=1)
 
     def _seva_make_invoice(self):
         """Make a customer invoice from the booking lines, without confirming the order."""

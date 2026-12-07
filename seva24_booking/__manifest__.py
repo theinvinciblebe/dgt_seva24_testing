@@ -22,6 +22,7 @@
         'views/billing_views.xml',
         'views/auto_assign_views.xml',
         'views/res_partner_views.xml',
+        'views/queue_monitor_views.xml',
         'views/menus.xml',
     ],
     'installable': True,
