@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_seva24_accounting" name="Seva24 Accounting"
+              web_icon="seva24_accounting,static/description/icon.jpg"
+              sequence="47" groups="account.group_account_user"/>
+
+    <menuitem id="menu_seva24_accounting_journal_entries" name="Journal Entries"
+              parent="menu_seva24_accounting"
+              action="action_seva24_journal_entries" sequence="10"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_seva24_accounting_reports_export" name="Reports &amp; Odoo Export"
+              parent="menu_seva24_accounting" sequence="20"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_seva24_accounting_configuration" name="Configuration"
+              parent="menu_seva24_accounting" sequence="30"
+              groups="account.group_account_manager"/>
+    <menuitem id="menu_seva24_accounting_vendor_payouts" name="Vendor Payouts"
+              parent="menu_seva24_accounting"
+              action="action_seva24_vendor_payouts" sequence="40"
+              groups="account.group_account_user"/>
+</odoo>

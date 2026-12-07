@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_seva24_journal_entry_list" model="ir.ui.view">
+        <field name="name">seva24.journal.entry.list</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <list string="Journal Entries" create="0" default_order="date desc, id desc">
+                <field name="create_date" string="Date"/>
+                <field name="seva24_reference" string="Reference"/>
+                <field name="seva24_entry_type" string="Type"
+                       filter_domain="[('seva24_entry_type', '=', self)]"/>
+                <field name="seva24_description" string="Description"/>
+                <field name="amount_total" string="Amount" sum="Total"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-success="state == 'posted'"
+                       decoration-muted="state == 'draft'"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="move_type" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_seva24_journal_entry_search" model="ir.ui.view">
+        <field name="name">seva24.journal.entry.search</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <search string="Journal Entries">
+                <field name="name" string="Reference"/>
+                <field name="seva24_booking_id" string="Booking"/>
+                <field name="seva24_description" string="Description"/>
+                <filter name="posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                <filter name="date" string="Date" date="date"/>
+
+                <group>
+                    <filter name="group_by_type" string="Type"
+                            context="{'group_by': 'seva24_entry_type'}"/>
+                    <filter name="group_by_status" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_seva24_account_move_form" model="ir.ui.view">
+        <field name="name">seva24.account.move.form</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state'][1]" position="after">
+                <field name="seva24_entry_type" string="Seva24 Type"
+                       groups="account.group_account_user"/>
+                <field name="seva24_related" string="Seva24 Entry"
+                       groups="account.group_account_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_seva24_journal_entries" model="ir.actions.act_window">
+        <field name="name">Journal Entries</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_seva24_journal_entry_list"/>
+        <field name="search_view_id" ref="view_seva24_journal_entry_search"/>
+        <field name="domain">['|', '|', ('seva24_related', '=', True), ('seva24_booking_id', '!=', False),
+            ('origin_payment_id.partner_id.is_seva_vendor', '=', True)]
+        </field>
+        <field name="context">{'default_move_type': 'entry'}</field>
+    </record>
+
+    <record id="action_seva24_vendor_payouts" model="ir.actions.act_window">
+        <field name="name">Vendor Payouts</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('partner_type', '=', 'supplier'), ('payment_type', '=', 'outbound'), ('partner_id.is_seva_vendor', '=', True)]</field>
+        <field name="context">{'default_partner_type': 'supplier', 'default_payment_type': 'outbound'}</field>
+    </record>
+</odoo>
