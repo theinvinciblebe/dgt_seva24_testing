@@ -2,6 +2,7 @@
     'name': 'Seva24 Dashboard',
     'version': '19.0.1.0.0',
     'category': 'Sales',
+    'icon': '/seva24_dashboard/static/description/icon.jpg',
     'summary': 'Admin dashboard for Seva24 bookings: GMV, commission, vendors, '
                'staff and popular services',
     'author': 'Seva24 team',
