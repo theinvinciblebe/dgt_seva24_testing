@@ -1,0 +1,26 @@
+.o_seva24_payout_summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+    gap: 1rem;
+    padding: 1rem 1rem 0;
+
+    .o_seva24_summary_card {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+        padding: 1rem;
+        border: 1px solid #e5e7eb;
+        border-left: 4px solid #1684f8;
+        border-radius: .5rem;
+        background: white;
+        span, small { color: #667085; }
+        strong { font-size: 1.4rem; }
+    }
+    .eligible { border-left-color: #36a324 !important; strong { color: #29951d; } }
+    .pending { border-left-color: #f0a000 !important; strong { color: #d88900; } }
+    .total { border-left-color: #dc3545 !important; strong { color: #dc2435; } }
+    .paid { border-left-color: #1684f8 !important; strong { color: #1684f8; } }
+
+    @media (max-width: 900px) { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+    @media (max-width: 520px) { grid-template-columns: 1fr; }
+}

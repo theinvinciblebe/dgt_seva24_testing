@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="seva24_accounting.PayoutListSummary"
+       t-inherit="web.ListView" t-inherit-mode="extension">
+        <xpath expr="//Layout" position="before">
+            <div t-if="props.context.seva24_vendor_payout_list" class="o_seva24_payout_summary">
+                <div class="o_seva24_summary_card eligible">
+                    <span>Eligible to pay</span>
+                    <strong t-esc="formatSeva24PayoutAmount(seva24PayoutSummary.eligible)"/>
+                    <small>Backed by customer collections</small>
+                </div>
+                <div class="o_seva24_summary_card pending">
+                    <span>Pending customer payment</span>
+                    <strong t-esc="formatSeva24PayoutAmount(seva24PayoutSummary.pending)"/>
+                    <small>Completed jobs with unpaid invoices</small>
+                </div>
+                <div class="o_seva24_summary_card total">
+                    <span>Total payable</span>
+                    <strong t-esc="formatSeva24PayoutAmount(seva24PayoutSummary.total)"/>
+                    <small>Across Seva24 vendors</small>
+                </div>
+                <div class="o_seva24_summary_card paid">
+                    <span>Paid out in period</span>
+                    <strong t-esc="formatSeva24PayoutAmount(seva24PayoutSummary.paid)"/>
+                    <small>Supplier payments in selected dates</small>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>

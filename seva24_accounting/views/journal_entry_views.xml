@@ -67,11 +67,42 @@
         <field name="context">{'default_move_type': 'entry'}</field>
     </record>
 
+    <record id="view_seva24_vendor_payout_list" model="ir.ui.view">
+        <field name="name">seva24.vendor.payout.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Vendor Payouts" create="0" edit="0" default_order="name">
+                <field name="name" string="Vendor"/>
+                <field name="vendor_code" string="Code" optional="show"/>
+                <field name="seva24_payout_eligible" string="Eligible to pay" sum="Total eligible"/>
+                <field name="seva24_payout_pending" string="Pending customer payment" sum="Total pending"/>
+                <field name="seva24_payout_total" string="Total payable" sum="Total payable"/>
+                <field name="seva24_payout_earned" string="Earned in period" sum="Earned"/>
+                <field name="seva24_payout_paid" string="Paid out in period" sum="Paid"/>
+                <button name="action_seva24_payout_statement" type="object" string="Statement" class="btn-secondary"/>
+                <button name="action_seva24_payout_pay" type="object" string="Payout" class="btn-primary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_seva24_vendor_payout_search" model="ir.ui.view">
+        <field name="name">seva24.vendor.payout.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search string="Vendor Payouts">
+                <field name="name" string="Vendor"/>
+                <field name="vendor_code" string="Code"/>
+            </search>
+        </field>
+    </record>
+
     <record id="action_seva24_vendor_payouts" model="ir.actions.act_window">
         <field name="name">Vendor Payouts</field>
-        <field name="res_model">account.payment</field>
+        <field name="res_model">res.partner</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('partner_type', '=', 'supplier'), ('payment_type', '=', 'outbound'), ('partner_id.is_seva_vendor', '=', True)]</field>
-        <field name="context">{'default_partner_type': 'supplier', 'default_payment_type': 'outbound'}</field>
+        <field name="view_id" ref="view_seva24_vendor_payout_list"/>
+        <field name="search_view_id" ref="view_seva24_vendor_payout_search"/>
+        <field name="domain">[('is_seva_vendor', '=', True)]</field>
+        <field name="context">{'seva24_vendor_payout_list': True}</field>
     </record>
 </odoo>
