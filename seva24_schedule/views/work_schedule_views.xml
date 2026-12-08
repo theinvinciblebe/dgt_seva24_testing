@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Work Schedule (guide p39): technician timeline -->
+    <record id="view_seva24_work_schedule_gantt" model="ir.ui.view">
+        <field name="name">seva24.work.schedule.gantt</field>
+        <field name="model">seva24.job.card</field>
+        <field name="arch" type="xml">
+            <gantt date_start="scheduled_datetime" date_stop="scheduled_end"
+                   default_scale="day" scales="day,week,month"
+                   default_group_by="technician_ids"
+                   create="0" disable_drag_drop="1">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="service_name"/>
+                <field name="vendor_name"/>
+                <field name="start_text"/>
+                <field name="stop_text"/>
+                <templates>
+                    <div t-name="gantt-popover">
+                        <ul class="ps-1 mb-0 list-unstyled">
+                            <li><strong>Job Card: </strong><t t-esc="name"/></li>
+                            <li><strong>Customer: </strong><t t-esc="customer_name"/></li>
+                            <li><strong>Phone: </strong><t t-esc="customer_phone"/></li>
+                            <li><strong>Service: </strong><t t-esc="service_name"/></li>
+                            <li><strong>Vendor: </strong><t t-esc="vendor_name"/></li>
+<!--                            <li><strong>Start: </strong><t t-esc="userTimezoneStartDate.toFormat('dd/MM/yyyy HH:mm')"/></li>-->
+<!--                            <li><strong>Stop: </strong><t t-esc="userTimezoneStopDate.toFormat('dd/MM/yyyy HH:mm')"/></li>-->
+                            <li><strong>Start: </strong><t t-esc="start_text"/></li>
+                            <li><strong>Stop: </strong><t t-esc="stop_text"/></li>
+                        </ul>
+                    </div>
+                </templates>
+            </gantt>
+        </field>
+    </record>
+
+    <record id="view_seva24_work_schedule_search" model="ir.ui.view">
+        <field name="name">seva24.work.schedule.search</field>
+        <field name="model">seva24.job.card</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="technician_ids" string="Team Member"/>
+                <field name="vendor_id" string="Vendor"/>
+                <field name="customer_phone" string="Phone"/>
+                <field name="partner_id" string="Customer"/>
+                <field name="booking_ref"/>
+                <filter name="filter_todo" string="To Do" domain="[('state', '=', 'todo')]"/>
+                <filter name="filter_active" string="In Progress"
+                        domain="[('state', 'in', ('on_the_way', 'arrived', 'in_progress'))]"/>
+                <filter name="filter_done" string="Completed" domain="[('state', '=', 'completed')]"/>
+                <group>
+                    <filter name="group_technician" string="Team Member"
+                            context="{'group_by': 'technician_ids'}"/>
+                    <filter name="group_vendor" string="Vendor"
+                            context="{'group_by': 'vendor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_seva24_work_schedule" model="ir.actions.act_window">
+        <field name="name">Work Schedule</field>
+        <field name="res_model">seva24.job.card</field>
+        <field name="view_mode">gantt,list,form</field>
+        <field name="domain">[('scheduled_datetime', '!=', False), ('state', '!=', 'cancelled')]</field>
+        <field name="context">{'seva_schedule': True}</field>
+        <field name="search_view_id" ref="view_seva24_work_schedule_search"/>
+    </record>
+    <record id="action_seva24_work_schedule_gantt" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">gantt</field>
+        <field name="view_id" ref="view_seva24_work_schedule_gantt"/>
+        <field name="act_window_id" ref="action_seva24_work_schedule"/>
+    </record>
+
+    <menuitem id="menu_seva24_work_schedule" name="Work Schedule"
+              parent="seva24_booking.menu_seva24_root"
+              action="action_seva24_work_schedule" sequence="25"
+              groups="seva24_booking.group_seva24_operator,seva24_booking.group_seva24_vendor"/>
+</odoo>
