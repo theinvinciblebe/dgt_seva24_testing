@@ -28,7 +28,7 @@ class ResPartner(models.Model):
     def get_seva24_payout_summary(self):
         if not self.env.user.has_group('account.group_account_user'):
             raise AccessError('You are not allowed to view Seva24 vendor payouts.')
-        vendors = self.search([('is_seva_vendor', '=', True)])
+        vendors = self.search([('is_seva_vendor', '=', True), ('user_ids', '=', False)])
         values = vendors.read([
             'seva24_currency_id', 'seva24_payout_eligible', 'seva24_payout_pending',
             'seva24_payout_total', 'seva24_payout_paid',

@@ -121,7 +121,7 @@
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_seva24_vendor_payout_list"/>
         <field name="search_view_id" ref="view_seva24_vendor_payout_search"/>
-        <field name="domain">[('is_seva_vendor', '=', True)]</field>
+        <field name="domain">[('is_seva_vendor', '=', True), ('user_ids', '=', False)]</field>
         <field name="context">{'seva24_vendor_payout_list': True}</field>
     </record>
 </odoo>

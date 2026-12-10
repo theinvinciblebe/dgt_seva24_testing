@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <function model="sale.order" name="_backfill_quotation_refs"/>
+    <function model="res.partner" name="_seva_unflag_user_vendors"/>
 </odoo>

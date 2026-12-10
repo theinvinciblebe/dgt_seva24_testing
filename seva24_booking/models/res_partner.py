@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class ResPartner(models.Model):
@@ -13,3 +13,10 @@ class ResPartner(models.Model):
     staff_ids = fields.One2many(
         'res.users', 'seva_staff_vendor_id', string='Vendor Staff (Admin / Operator)')
     auto_assign_ids = fields.One2many('seva24.auto.assign.vendor', 'vendor_id')
+
+    @api.model
+    def _seva_unflag_user_vendors(self):
+        """A contact that has a login is a person, not a vendor company."""
+        partners = self.sudo().with_context(active_test=False).search([
+            ('is_seva_vendor', '=', True), ('user_ids', '!=', False)])
+        partners.write({'is_seva_vendor': False})
