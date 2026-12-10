@@ -4,9 +4,24 @@
               web_icon="seva24_accounting,static/description/icon.jpg"
               sequence="47" groups="account.group_account_user"/>
 
+    <menuitem id="menu_seva24_accounting_reporting" name="Reporting"
+              parent="menu_seva24_accounting" sequence="10"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_seva24_accounting_trial_balance" name="Trial Balance"
+              parent="menu_seva24_accounting_reporting"
+              action="account_reports.action_account_report_coa" sequence="10"
+              groups="account.group_account_readonly"/>
     <menuitem id="menu_seva24_accounting_journal_entries" name="Journal Entries"
-              parent="menu_seva24_accounting"
-              action="action_seva24_journal_entries" sequence="10"
+              parent="menu_seva24_accounting_reporting"
+              action="action_seva24_journal_entries" sequence="20"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_seva24_accounting_related_party" name="Related Party"
+              parent="menu_seva24_accounting_reporting"
+              action="action_seva24_related_party" sequence="30"
+              groups="account.group_account_readonly"/>
+    <menuitem id="menu_seva24_accounting_customer_invoices" name="Customer Invoices"
+              parent="menu_seva24_accounting_reporting"
+              action="action_seva24_customer_invoices" sequence="40"
               groups="account.group_account_readonly"/>
     <menuitem id="menu_seva24_accounting_reports_export" name="Reports &amp; Odoo Export"
               parent="menu_seva24_accounting" sequence="20"

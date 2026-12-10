@@ -67,6 +67,25 @@
         <field name="context">{'default_move_type': 'entry'}</field>
     </record>
 
+    <record id="action_seva24_related_party" model="ir.actions.act_window">
+        <field name="name">Related Party</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_seva24_journal_entry_list"/>
+        <field name="search_view_id" ref="view_seva24_journal_entry_search"/>
+        <field name="domain">[('seva24_related', '=', True)]</field>
+    </record>
+
+    <record id="action_seva24_customer_invoices" model="ir.actions.act_window">
+        <field name="name">Customer Invoices</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_seva24_journal_entry_list"/>
+        <field name="search_view_id" ref="view_seva24_journal_entry_search"/>
+        <field name="domain">[('move_type', '=', 'out_invoice'), ('seva24_booking_id', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'out_invoice'}</field>
+    </record>
+
     <record id="view_seva24_vendor_payout_list" model="ir.ui.view">
         <field name="name">seva24.vendor.payout.list</field>
         <field name="model">res.partner</field>

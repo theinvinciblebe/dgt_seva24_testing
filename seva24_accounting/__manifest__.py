@@ -6,7 +6,7 @@
     'summary': 'Seva24 accounting menus for journal entries, reports, configuration, and vendor payouts',
     'author': 'Seva24 team',
     'license': 'LGPL-3',
-    'depends': ['seva24_dashboard'],
+    'depends': ['seva24_dashboard', 'account_reports'],
     'data': [
         'views/journal_entry_views.xml',
         'views/menus.xml',
