@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Users (guide p43-45) ===== -->
+    <record id="view_seva24_user_list" model="ir.ui.view">
+        <field name="name">seva24.user.list</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <list string="Users" decoration-muted="not active">
+                <field name="name" string="User"/>
+                <field name="login" string="Email"/>
+                <field name="seva_role" widget="badge"/>
+                <field name="phone" string="Phone Number"/>
+                <field name="active" widget="boolean_toggle" string="Active Status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_seva24_user_form" model="ir.ui.view">
+        <field name="name">seva24.user.form</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <form string="User">
+                <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <group>
+                        <group string="General Profile">
+                            <field name="name" string="Display Name"/>
+                            <field name="login" string="Email (Username)"/>
+                            <field name="password" password="True"/>
+                            <field name="phone" string="Phone Number"/>
+                            <field name="lang" string="Preferred Language"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Seva24 Role">
+                            <field name="seva_role" string="Role"/>
+                            <field name="seva_vendor_id" string="Technician of Vendor"
+                                   invisible="seva_role != 'technician'"
+                                   required="seva_role == 'technician'"/>
+                            <field name="seva_staff_vendor_id" string="Admin / Operator of Vendor"
+                                   invisible="seva_role != 'vendor_staff'"
+                                   required="seva_role == 'vendor_staff'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_seva24_user_search" model="ir.ui.view">
+        <field name="name">seva24.user.search</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="User"/>
+                <field name="login" string="Email"/>
+                <field name="phone" string="Phone"/>
+                <filter name="filter_technician" string="Vendor Members"
+                        domain="[('seva_vendor_id', '!=', False)]"/>
+                <filter name="filter_vendor_staff" string="Vendor Admins/Operators"
+                        domain="[('seva_staff_vendor_id', '!=', False)]"/>
+                <filter name="filter_customer" string="Customers"
+                        domain="['|', ('share', '=', True), ('partner_id.sale_order_ids.is_booking', '=', True)]"/>
+                <filter name="filter_platform" string="Platform Staff"
+                        domain="[('share', '=', False), ('seva_vendor_id', '=', False), ('seva_staff_vendor_id', '=', False)]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_role" string="System Role"
+                            context="{'group_by': 'seva_role'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_seva24_users" model="ir.actions.act_window">
+        <field name="name">Users</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_seva24_user_search"/>
+    </record>
+    <record id="action_seva24_users_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_seva24_user_list"/>
+        <field name="act_window_id" ref="action_seva24_users"/>
+    </record>
+    <record id="action_seva24_users_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_seva24_user_form"/>
+        <field name="act_window_id" ref="action_seva24_users"/>
+    </record>
+
+    <!-- ===== Menu ===== -->
+    <menuitem id="menu_seva24_users" name="Users"
+              parent="seva24_booking.menu_seva24_root"
+              action="action_seva24_users" sequence="35"
+              groups="base.group_system"/>
+</odoo>

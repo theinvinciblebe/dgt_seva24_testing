@@ -14,3 +14,6 @@ access_product_template_seva24,product.template seva24 staff,product.model_produ
 access_product_product_seva24,product.product seva24 staff,product.model_product_product,group_seva24_operator,1,1,1,0
 access_account_move_seva24,account.move seva24 staff,account.model_account_move,group_seva24_operator,1,0,0,0
 access_account_move_line_seva24,account.move.line seva24 staff,account.model_account_move_line,group_seva24_operator,1,0,0,0
+
+access_res_users_seva24,res.users seva24 operator,base.model_res_users,group_seva24_operator,1,1,1,0
+access_res_partner_seva24,res.partner seva24 operator,base.model_res_partner,group_seva24_operator,1,1,1,0
