@@ -63,6 +63,9 @@
                 <filter name="filter_platform" string="Platform Staff"
                         domain="[('share', '=', False), ('seva_vendor_id', '=', False), ('seva_staff_vendor_id', '=', False)]"/>
                 <separator/>
+                <filter name="filter_all_seva24_roles" string="All Seva24 Roles"
+                        domain="[('seva_role', '!=', 'other')]"/>
+                <separator/>
                 <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
                 <group>
                     <filter name="group_role" string="System Role"
@@ -74,20 +77,21 @@
 
     <record id="action_seva24_users" model="ir.actions.act_window">
         <field name="name">Users</field>
-        <field name="res_model">res.users</field>
+        <field name="res_model">res.partner</field>
         <field name="view_mode">list,form</field>
-        <field name="search_view_id" ref="view_seva24_user_search"/>
+        <field name="domain">['|', ('sale_order_ids.is_booking', '=', True), ('user_ids.seva_role', '!=', 'other')]</field>
+        <field name="search_view_id" ref="view_seva24_customer_search"/>
     </record>
     <record id="action_seva24_users_list" model="ir.actions.act_window.view">
         <field name="sequence" eval="1"/>
         <field name="view_mode">list</field>
-        <field name="view_id" ref="view_seva24_user_list"/>
+        <field name="view_id" ref="view_seva24_customer_list"/>
         <field name="act_window_id" ref="action_seva24_users"/>
     </record>
     <record id="action_seva24_users_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="view_seva24_user_form"/>
+        <field name="view_id" ref="base.view_partner_form"/>
         <field name="act_window_id" ref="action_seva24_users"/>
     </record>
 
@@ -96,9 +100,10 @@
         <field name="name">seva24.customer.list</field>
         <field name="model">res.partner</field>
         <field name="arch" type="xml">
-            <list string="Customers" create="0">
-                <field name="name" string="User"/>
-                <field name="seva_partner_role" widget="badge"/>
+            <list string="Users" create="0" default_order="name asc">
+                <field name="name" string="User / Customer"/>
+                <field name="user_ids" string="User Accounts" widget="many2many_tags"/>
+                <field name="seva24_system_roles" string="System Roles"/>
                 <field name="phone" string="Phone Number"/>
                 <field name="email"/>
                 <field name="seva_booking_count"/>
@@ -112,9 +117,31 @@
         <field name="model">res.partner</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name" string="Customer"/>
+                <field name="name" string="User / Customer"/>
                 <field name="phone" string="Phone"/>
                 <field name="email"/>
+                <filter name="filter_booking_customers" string="Booking Customers"
+                        domain="[('sale_order_ids.is_booking', '=', True)]"/>
+                <filter name="filter_user_accounts" string="User Accounts"
+                        domain="[('user_ids', '!=', False)]"/>
+                <separator/>
+                <filter name="filter_technicians" string="Technicians"
+                        domain="[('user_ids.seva_role', '=', 'technician')]"/>
+                <filter name="filter_vendor_staff" string="Vendor Admin / Operator"
+                        domain="[('user_ids.seva_role', '=', 'vendor_staff')]"/>
+                <filter name="filter_operators" string="Operators"
+                        domain="[('user_ids.seva_role', '=', 'operator')]"/>
+                <filter name="filter_accountants" string="Accountants"
+                        domain="[('user_ids.seva_role', '=', 'accountant')]"/>
+                <filter name="filter_admins" string="Admins"
+                        domain="[('user_ids.seva_role', '=', 'admin')]"/>
+                <separator/>
+                <filter name="filter_archived_partners" string="Archived"
+                        domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_company" string="Company / Individual"
+                            context="{'group_by': 'company_type'}"/>
+                </group>
             </search>
         </field>
     </record>
@@ -140,5 +167,5 @@
     <menuitem id="menu_seva24_users" name="Users"
               parent="menu_seva24_users_root" action="action_seva24_users" sequence="10"/>
     <menuitem id="menu_seva24_customers" name="Customers"
-              parent="menu_seva24_users_root" action="action_seva24_customers" sequence="20"/>
+              parent="menu_seva24_users_root" action="action_seva24_customers" sequence="20" active="False"/>
 </odoo>
